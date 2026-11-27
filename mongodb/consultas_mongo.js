@@ -6,7 +6,7 @@ const MONGO_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
 const DEFAULT_DB = process.env.DATABASE_NAME || 'smartcity_analytics_final';
 
 
-node .\consultas_mongo.js all --db=smartcity_analytics_finalconst CRUD_IDS = {
+const CRUD_IDS = {
   alert: 'crud-demo-alert-01',
   event1: 'crud-demo-event-01',
   event2: 'crud-demo-event-02'
