@@ -8,7 +8,7 @@ async function verificar() {
     await client.connect();
 
     // Selecciono la base y la colección que quiero revisar
-    const db = client.db('smartcity_analytics_v2');
+    const db = client.db('smartcity_analytics_final');
     const coleccion = db.collection('sensor_readings');
 
     // Obtengo una lectura que tenga información meteorológica

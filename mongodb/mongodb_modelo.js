@@ -19,7 +19,8 @@ const { parse } = require('csv-parse');
 // Primero revisa si se configuró MONGODB_URI en las variables de entorno
 // Si no existe, utiliza el servidor local en el puerto 27017
 const MONGO_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
-const DATABASE_NAME = process.env.DATABASE_NAME || 'smartcity_analytics_v2';
+// Utilizamos la misma base de datos para las cargas y consultas del proyecto
+const DATABASE_NAME = process.env.DATABASE_NAME || 'smartcity_analytics_final';
 const DATA_DIRECTORY = process.env.DATA_DIRECTORY || path.join(__dirname, 'data');
 const CSV_FILES = ['trainM0.csv', 'trainM1.csv', 'trainM2.csv', 'trainM3.csv'];
 const BATCH_SIZE = 2000;
@@ -611,12 +612,16 @@ async function importFile(db, fileName) {
 async function createIndexes(db) {
   const specs = {
     sensor_readings: [
-      [{ sensor_id: 1, timestamp: -1 }, 'idx_sensor_fecha'],
-      [{ 'edificio.building_id': 1, timestamp: -1 }, 'idx_edificio_fecha'],
-      [{ 'edificio.site_id': 1, timestamp: -1 }, 'idx_sitio_fecha'],
-      [{ 'medicion.tipo': 1, 'medicion.valor': -1 }, 'idx_tipo_valor'],
-      [{ 'edificio.primary_use': 1 }, 'idx_uso_edificio']
-    ],
+    [{ sensor_id: 1, timestamp: -1 }, 'idx_sensor_fecha'],
+    [{ 'edificio.building_id': 1, timestamp: -1 }, 'idx_edificio_fecha'],
+    [{ 'edificio.site_id': 1, timestamp: -1 }, 'idx_sitio_fecha'],
+    [{ 'medicion.tipo': 1, 'medicion.valor': -1 }, 'idx_tipo_valor'],
+    [{ 'edificio.primary_use': 1 }, 'idx_uso_edificio'],
+
+    // Permite buscar lecturas por fecha sin filtrar por un sensor específico.
+    // Se utiliza para consultar rangos de tiempo de todos los medidores
+    [{ timestamp: -1 }, 'idx_fecha']
+  ],
     
     sensor_events: [
       // Permite consultar el historial de eventos de un sensor
