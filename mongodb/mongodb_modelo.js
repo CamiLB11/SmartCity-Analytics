@@ -36,8 +36,10 @@ const NUMERIC_TYPES = ['double', 'int', 'long', 'decimal'];
 const numberSchema = () => ({ bsonType: NUMERIC_TYPES });
 const integerSchema = () => ({ bsonType: ['int', 'long'] });
 
-// Esta función evita repetir la estructura general de cada validador
-// El campo required indica cuáles datos deben estar presentes
+// Esta función construye los validadores de MongoDB
+// requiredFields indica los campos que no pueden faltar
+// y properties define qué tipo de dato acepta cada campo
+// Así evitamos repetir la misma estructura en las colecciones
 function schema(requiredFields, properties) {
   return {
     $jsonSchema: {
@@ -242,7 +244,9 @@ function transformRow(row, fileName) {
     throw new Error(`Fecha inválida en ${fileName}: ${seconds}`);
   }
 
-  // Este identificador es una convención porque el CSV no trae sensor_id
+  // El CSV no trae un identificador único para cada sensor
+  // Por eso lo construimos con el edificio y el tipo de medidor
+  // Esto permite relacionar las lecturas con su catálogo
   const sensorId = `MTR-B${buildingId}-T${meter}`;
   const edificio = { building_id: buildingId, site_id: siteId };
 
@@ -261,12 +265,15 @@ function transformRow(row, fileName) {
     if (number !== undefined) clima[documentField] = number;
   }
 
+  // ------------------- PRIMER OBJETO -------------------
+
   // Construye un identificador utilizando el edificio, el tipo de medidor
   // y la fecha de la lectura expresada en segundos
 
   // Esto permite reconocer la misma lectura cuando se vuelve a importar
   // La operación upsert utiliza este identificador para decidir si debe
   // insertar un documento nuevo o actualizar uno existente
+  // Cada lectura tiene un identificador propio para evitar duplicados.
   const reading = {
     _id: `${buildingId}_${meter}_${seconds}`,
     sensor_id: sensorId,
@@ -307,7 +314,11 @@ function transformRow(row, fileName) {
   // Son descripciones del tipo de medidor, no mediciones adicionales
   reading.metadata.attribute_source = 'meter_type_mapping_v1';
 
+  // ------------------- SEGUNDO OBJETO -------------------
 
+  // Construyo la información general del sensor
+  // A diferencia de reading, aquí no guardo cada consumo,
+  // sino los datos que permiten identificar el medidor
   const catalog = {
     sensor_id: sensorId,
     building_id: buildingId,
@@ -320,7 +331,8 @@ function transformRow(row, fileName) {
     if (edificio[field] !== undefined) catalog[field] = edificio[field];
   }
 
-  return { reading, catalog };
+  // Retorno ambos objetos 
+  return { reading, catalog };  // En este punto todavía no se han guardado en MongoDB
 }
 
 // Creo las colecciones explícitamente para que tengan validación desde
@@ -402,7 +414,7 @@ function detectAnomaly(reading) {
     _id: alertId,
     alert_type: 'CONSUMPTION_THRESHOLD',
     severity,
-    status: 'OPEN',
+    status: 'OPEN', // Una alerta nueva comienza abierta porque todavía no ha sido atendida. Su estado es independiente de la severidad calculada para la lectura
     timestamp: reading.timestamp,
     sensor_id: reading.sensor_id,
     building_id: reading.edificio.building_id,
@@ -433,9 +445,11 @@ function detectAnomaly(reading) {
 
 
 /*
-Guarda los documentos por lotes
+Guarda los documentos por lotes (operaciones acumuladas)
 Además de las lecturas y el catálogo, ahora también puede
 guardar eventos y alertas detectados durante la importación
+Cada arreglo corresponde a una colección diferente
+bulkWrite permite ejecutar varias operaciones en un mismo lote
 */
 async function flush(db, readings, catalogs, events, alerts) {
 
@@ -495,6 +509,7 @@ async function importFile(db, fileName) {
   for await (const row of parser) {
     if (MAX_ROWS_PER_FILE > 0 && processed >= MAX_ROWS_PER_FILE) break;
 
+    // Esta instrucción llama a transformRow() y recibe sus resultados (los dos objetos)
     const { reading, catalog } = transformRow(row, fileName);
     const { _id } = reading;
 
@@ -554,7 +569,9 @@ async function importFile(db, fileName) {
             'metadata.rule_version': ALERT_RULE_VERSION
           },
 
-          // Estos campos solamente se establecen cuando la alerta es nueva
+          // Estos datos se asignan únicamente cuando la alerta
+          // se crea por primera vez. Si ya estaba resuelta,
+          // una nueva importación no cambia su estado a OPEN
           $setOnInsert: {
             alert_type: anomaly.alert.alert_type,
             status: 'OPEN',
