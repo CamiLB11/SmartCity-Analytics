@@ -113,7 +113,11 @@ Los documentos contienen los siguientes componentes:
   "medicion": {
     "tipo": 0,
     "valor": 0,
-    "unidad": "kWh"
+    "unidad": "kWh",
+    "atributos": {
+      "categoria": "electricidad",
+      "magnitud": "energia_electrica"
+    }
   },
 
   "clima": {
@@ -126,7 +130,8 @@ Los documentos contienen los siguientes componentes:
   },
 
   "metadata": {
-    "source_file": "trainM0.csv"
+    "source_file": "trainM0.csv",
+    "attribute_source": "meter_type_mapping_v1"
   }
 }
 ```
