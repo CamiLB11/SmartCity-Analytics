@@ -1,4 +1,4 @@
-﻿FSCK started by root (auth:SIMPLE) from /172.18.0.3 for path /smartcity/raw at Mon Nov 30 10:06:02 UTC 2026
+﻿FSCK started by root (auth:SIMPLE) from /172.18.0.3 for path /smartcity/raw at Mon Nov 30 10:49:30 UTC 2026
 /smartcity/raw <dir>
 /smartcity/raw/trainM0.csv 997884382 bytes, replicated: replication=2, 8 block(s):  OK
 0. BP-2124606944-172.18.0.3-1796031679284:blk_1073741825_1001 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.2:9866,DS-39edd0e6-997b-45bd-a805-04c3907ac032,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-9f85cddf-07b9-4c9f-8a38-7807baf74057,DISK]]
@@ -55,7 +55,7 @@ Erasure Coded Block Groups:
  Missing block groups:		0
  Corrupt block groups:		0
  Missing internal blocks:	0
-FSCK ended at Mon Nov 30 10:06:02 UTC 2026 in 3 milliseconds
+FSCK ended at Mon Nov 30 10:49:30 UTC 2026 in 9 milliseconds
 
 
 The filesystem under path '/smartcity/raw' is HEALTHY

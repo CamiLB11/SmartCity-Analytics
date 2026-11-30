@@ -53,8 +53,8 @@ hdfs dfs -cat "$OUT_BASE/q4_eventos_por_zona/part-*"
 echo "=== [Q5] Comportamiento de sensores por periodo ==="
 hdfs dfs -rm -r -f "$OUT_BASE/q5_comportamiento_periodo"
 hadoop jar "$STREAMING_JAR" $MR_OPTS -D mapreduce.job.reduces=1 \
-  -cmdenv "PERIODO_INICIO=$T_INI" -cmdenv "PERIODO_FIN=$T_FIN" \
   -files "$MR_DIR/q5_mapper.py,$MR_DIR/q5_reducer.py" \
+  -cmdenv "PERIODO_INICIO=$T_INI" -cmdenv "PERIODO_FIN=$T_FIN" \
   -input "$INPUT_RAW" \
   -output "$OUT_BASE/q5_comportamiento_periodo" \
   -mapper "python3 q5_mapper.py" \
