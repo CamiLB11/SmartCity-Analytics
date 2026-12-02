@@ -1,0 +1,53 @@
+{
+  "consulta": 5,
+  "archivo": "q5_ranking_zonas.csv",
+  "filas": 16,
+  "columnas": [
+    {
+      "name": "posicion",
+      "type": "integer",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "site_id",
+      "type": "integer",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "zona",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "total_registros",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "total_sensores",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "total_edificios",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    }
+  ],
+  "filtros": {
+    "fecha_inicio": null,
+    "fecha_fin": null,
+    "zona": null,
+    "categoria": null,
+    "medidor": null
+  },
+  "simulacion": false,
+  "generado_utc": "2026-12-02T14:40:04.519273+00:00",
+  "tiempo_exportacion_segundos": 48.43
+}

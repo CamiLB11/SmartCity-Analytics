@@ -1,0 +1,49 @@
+anio,mes,categoria,unidad,total_registros,consumo_promedio,promedio_anterior,variacion_pct,tendencia
+2016,1,Agua caliente,kBtu,107028,648.94,,,Sin comparacion
+2016,1,Agua helada,ton-hours,337659,151.19,,,Sin comparacion
+2016,1,Electricidad,kWh,1031063,149.31,,,Sin comparacion
+2016,1,Vapor,lb,233100,7254.36,,,Sin comparacion
+2016,2,Agua caliente,kBtu,99444,559.87,648.94,-13.73,Disminucion
+2016,2,Agua helada,ton-hours,290218,207.67,151.19,37.36,Aumento
+2016,2,Electricidad,kWh,915638,154.98,149.31,3.8,Aumento
+2016,2,Vapor,lb,189600,8164.75,7254.36,12.55,Aumento
+2016,3,Agua caliente,kBtu,105596,465.1,559.87,-16.93,Disminucion
+2016,3,Agua helada,ton-hours,321893,366.87,207.67,76.66,Aumento
+2016,3,Electricidad,kWh,958324,149.33,154.98,-3.65,Disminucion
+2016,3,Vapor,lb,189590,39060.41,8164.75,378.4,Aumento
+2016,4,Agua caliente,kBtu,103779,323.66,465.1,-30.41,Disminucion
+2016,4,Agua helada,ton-hours,354758,388.61,366.87,5.93,Aumento
+2016,4,Electricidad,kWh,1001113,148.44,149.33,-0.59,Disminucion
+2016,4,Vapor,lb,226686,39994.51,39060.41,2.39,Aumento
+2016,5,Agua caliente,kBtu,106502,208.83,323.66,-35.48,Disminucion
+2016,5,Agua helada,ton-hours,367763,519.06,388.61,33.57,Aumento
+2016,5,Electricidad,kWh,1033147,157.95,148.44,6.41,Aumento
+2016,5,Vapor,lb,236032,36696.15,39994.51,-8.25,Disminucion
+2016,6,Agua caliente,kBtu,103618,159.81,208.83,-23.47,Disminucion
+2016,6,Agua helada,ton-hours,356074,772.16,519.06,48.76,Aumento
+2016,6,Electricidad,kWh,1001261,183.96,157.95,16.46,Aumento
+2016,6,Vapor,lb,228299,28641.53,36696.15,-21.95,Disminucion
+2016,7,Agua caliente,kBtu,107597,261.03,159.81,63.34,Aumento
+2016,7,Agua helada,ton-hours,367522,892.35,772.16,15.56,Aumento
+2016,7,Electricidad,kWh,1027852,189.0,183.96,2.74,Aumento
+2016,7,Vapor,lb,236116,1056.99,28641.53,-96.31,Disminucion
+2016,8,Agua caliente,kBtu,107368,327.36,261.03,25.41,Aumento
+2016,8,Agua helada,ton-hours,352706,943.7,892.35,5.75,Aumento
+2016,8,Electricidad,kWh,1024095,194.16,189.0,2.73,Aumento
+2016,8,Vapor,lb,237016,1095.3,1056.99,3.62,Aumento
+2016,9,Agua caliente,kBtu,104008,254.68,327.36,-22.2,Disminucion
+2016,9,Agua helada,ton-hours,352182,1760.83,943.7,86.59,Aumento
+2016,9,Electricidad,kWh,1007441,193.3,194.16,-0.45,Disminucion
+2016,9,Vapor,lb,230820,1002.11,1095.3,-8.51,Disminucion
+2016,10,Agua caliente,kBtu,107726,273.96,254.68,7.57,Aumento
+2016,10,Agua helada,ton-hours,364181,878.41,1760.83,-50.11,Disminucion
+2016,10,Electricidad,kWh,1037744,173.34,193.3,-10.33,Disminucion
+2016,10,Vapor,lb,237698,1232.8,1002.11,23.02,Aumento
+2016,11,Agua caliente,kBtu,104210,513.34,273.96,87.38,Aumento
+2016,11,Agua helada,ton-hours,350925,319.1,878.41,-63.67,Disminucion
+2016,11,Electricidad,kWh,1002201,178.84,173.34,3.18,Aumento
+2016,11,Vapor,lb,231688,4713.51,1232.8,282.34,Aumento
+2016,12,Agua caliente,kBtu,107161,638.19,513.34,24.32,Aumento
+2016,12,Agua helada,ton-hours,366559,281.2,319.1,-11.88,Disminucion
+2016,12,Electricidad,kWh,1021031,174.74,178.84,-2.3,Disminucion
+2016,12,Vapor,lb,232068,2440.22,4713.51,-48.23,Disminucion

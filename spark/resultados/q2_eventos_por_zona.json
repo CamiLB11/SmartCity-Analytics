@@ -1,0 +1,65 @@
+{
+  "consulta": 2,
+  "archivo": "q2_eventos_por_zona.csv",
+  "filas": 36,
+  "columnas": [
+    {
+      "name": "site_id",
+      "type": "integer",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "zona",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "categoria",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "unidad",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "umbral_p95",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "total_eventos",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "sensores_afectados",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "consumo_promedio",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    }
+  ],
+  "filtros": {
+    "fecha_inicio": null,
+    "fecha_fin": null,
+    "zona": null,
+    "categoria": null,
+    "medidor": null
+  },
+  "simulacion": false,
+  "generado_utc": "2026-12-02T14:37:09.035927+00:00",
+  "tiempo_exportacion_segundos": 66.09
+}

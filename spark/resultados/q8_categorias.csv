@@ -1,0 +1,53 @@
+categoria,unidad,primary_use,total_registros,total_sensores,consumo_total,consumo_promedio,consumo_minimo,consumo_maximo
+Agua caliente,kBtu,Education,608604,70,182686234.7,300.17,0.0,26860.6
+Agua caliente,kBtu,Office,289690,33,70988081.69,245.05,0.0,12100.0
+Agua caliente,kBtu,Entertainment/public assembly,139188,16,181030555.58,1300.62,0.0,160187.0
+Agua caliente,kBtu,Lodging/residential,95850,11,5507561.93,57.46,0.0,1531.28
+Agua caliente,kBtu,Public services,79022,9,34367396.02,434.91,0.0,4662.67
+Agua caliente,kBtu,Healthcare,25345,3,9014663.97,355.68,0.0,4883.04
+Agua caliente,kBtu,Food sales and service,17564,2,1524756.24,86.81,0.0,1225.98
+Agua caliente,kBtu,Technology/science,8774,1,2630638.08,299.82,0.0,5689.41
+Agua helada,ton-hours,Education,1823125,216,1342973287.48,736.63,0.0,356640.0
+Agua helada,ton-hours,Office,1117099,133,316414399.03,283.25,0.0,25495.6
+Agua helada,ton-hours,Lodging/residential,457833,56,191275064.53,417.78,0.0,26319.2
+Agua helada,ton-hours,Entertainment/public assembly,371663,44,567319233.64,1526.43,0.0,880374.0
+Agua helada,ton-hours,Public services,179877,21,85751314.27,476.72,0.0,12661.6
+Agua helada,ton-hours,Healthcare,111324,13,96744387.68,869.03,0.0,7448.22
+Agua helada,ton-hours,Food sales and service,35132,4,13091467.03,372.64,0.0,6895.63
+Agua helada,ton-hours,Other,22674,3,16620758.46,733.03,0.0,8935.35
+Agua helada,ton-hours,Technology/science,16106,2,2224800.51,138.13,0.0,15269.3
+Agua helada,ton-hours,Retail,16039,2,2348169.93,146.4,0.0,1055.26
+Agua helada,ton-hours,Utility,8783,1,12083519.31,1375.78,12.91,5541.89
+Agua helada,ton-hours,Parking,8781,1,89863.97,10.23,0.0,78.41
+Agua helada,ton-hours,Religious worship,7327,1,58992.72,8.05,2.08,21.34
+Agua helada,ton-hours,Manufacturing/industrial,6677,1,2011352.66,301.24,0.0,2948.08
+Electricidad,kWh,Education,4597256,537,1128307147.54,245.43,0.0,79769.0
+Electricidad,kWh,Office,2310203,269,363859172.88,157.5,0.0,44336.5
+Electricidad,kWh,Entertainment/public assembly,1511295,179,175608183.43,116.2,0.0,11624.0
+Electricidad,kWh,Public services,1320045,155,130305112.53,98.71,0.0,3895.0
+Electricidad,kWh,Lodging/residential,1229082,145,133473723.57,108.6,0.0,12571.0
+Electricidad,kWh,Other,210764,25,14623902.81,69.39,0.0,2770.0
+Electricidad,kWh,Parking,187447,22,10979853.25,58.58,0.0,354.39
+Electricidad,kWh,Healthcare,184345,21,54783500.28,297.18,0.0,2225.28
+Electricidad,kWh,Warehouse/storage,103077,12,5314908.54,51.56,0.0,375.27
+Electricidad,kWh,Retail,96618,11,13399294.56,138.68,0.0,3202.0
+Electricidad,kWh,Manufacturing/industrial,85216,10,7725614.18,90.66,0.0,380.6
+Electricidad,kWh,Services,78951,9,7279575.61,92.2,0.0,653.66
+Electricidad,kWh,Technology/science,45275,6,4884838.5,107.89,0.0,328.56
+Electricidad,kWh,Food sales and service,43826,5,4154485.01,94.79,0.0,374.07
+Electricidad,kWh,Utility,32476,4,5498339.17,169.3,8.2,2100.83
+Electricidad,kWh,Religious worship,25034,3,114975.03,4.59,0.0,17.68
+Vapor,lb,Education,1136519,136,34785619090.77,30607.16,0.0,21904700.0
+Vapor,lb,Office,677872,79,1562653668.78,2305.23,0.0,131625.0
+Vapor,lb,Lodging/residential,363648,45,270117772.11,742.8,0.0,45409.2
+Vapor,lb,Entertainment/public assembly,242771,30,149342460.71,615.16,0.0,18705.8
+Vapor,lb,Public services,83882,10,228865561.68,2728.42,0.0,29853.5
+Vapor,lb,Healthcare,77513,9,133808527.12,1726.27,0.0,28189.5
+Vapor,lb,Manufacturing/industrial,33820,4,26204003.29,774.81,0.0,5279.78
+Vapor,lb,Food sales and service,17568,2,16016247.48,911.67,0.0,4298.42
+Vapor,lb,Parking,17568,2,25144503.2,1431.27,0.0,11535.8
+Vapor,lb,Services,17568,2,389748269.74,22185.12,0.0,129250.0
+Vapor,lb,Utility,14944,2,11235491.29,751.84,0.0,3122.81
+Vapor,lb,Other,8784,1,2352447.22,267.81,0.0,1003.91
+Vapor,lb,Warehouse/storage,8784,1,766114.24,87.22,0.0,464.36
+Vapor,lb,Technology/science,7472,1,988104.84,132.24,0.0,567.22

@@ -1,0 +1,59 @@
+{
+  "consulta": 1,
+  "archivo": "q1_sensores_activos.csv",
+  "filas": 2380,
+  "columnas": [
+    {
+      "name": "sensor_id",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "building_id",
+      "type": "integer",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "zona",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "categoria",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "total_registros",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "primera_lectura",
+      "type": "timestamp",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "ultima_lectura",
+      "type": "timestamp",
+      "nullable": true,
+      "metadata": {}
+    }
+  ],
+  "filtros": {
+    "fecha_inicio": null,
+    "fecha_fin": null,
+    "zona": null,
+    "categoria": null,
+    "medidor": null
+  },
+  "simulacion": false,
+  "generado_utc": "2026-12-02T14:35:45.652305+00:00",
+  "tiempo_exportacion_segundos": 49.97
+}

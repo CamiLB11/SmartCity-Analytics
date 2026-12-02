@@ -1,0 +1,71 @@
+{
+  "consulta": 3,
+  "archivo": "q3_evolucion_temporal.csv",
+  "filas": 48,
+  "columnas": [
+    {
+      "name": "anio",
+      "type": "integer",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "mes",
+      "type": "integer",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "categoria",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "unidad",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "total_registros",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "consumo_total",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "consumo_promedio",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "consumo_maximo",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "consumo_minimo",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    }
+  ],
+  "filtros": {
+    "fecha_inicio": null,
+    "fecha_fin": null,
+    "zona": null,
+    "categoria": null,
+    "medidor": null
+  },
+  "simulacion": false,
+  "generado_utc": "2026-12-02T14:38:03.018515+00:00",
+  "tiempo_exportacion_segundos": 33.37
+}

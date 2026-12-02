@@ -1,0 +1,5 @@
+anio,categoria,unidad,origen,total_registros,consumo_total,consumo_promedio,anio_anterior,origen_anterior,variacion_pct,estado_comparacion
+2016,Agua caliente,kBtu,REAL,1264037,487749888.21,385.87,,,,Sin comparacion disponible
+2016,Agua helada,ton-hours,REAL,4182440,2649006611.24,633.36,,,,Sin comparacion disponible
+2016,Electricidad,kWh,REAL,12060910,2060312626.89,170.83,,,,Sin comparacion disponible
+2016,Vapor,lb,REAL,2708713,37602862262.47,13882.19,,,,Sin comparacion disponible

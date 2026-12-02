@@ -1,0 +1,53 @@
+{
+  "consulta": 4,
+  "archivo": "q4_correlaciones.csv",
+  "filas": 4,
+  "columnas": [
+    {
+      "name": "categoria",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "unidad",
+      "type": "string",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "registros_analizados",
+      "type": "long",
+      "nullable": false,
+      "metadata": {}
+    },
+    {
+      "name": "correlacion_pearson",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "temperatura_promedio",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    },
+    {
+      "name": "consumo_promedio",
+      "type": "double",
+      "nullable": true,
+      "metadata": {}
+    }
+  ],
+  "filtros": {
+    "fecha_inicio": null,
+    "fecha_fin": null,
+    "zona": null,
+    "categoria": null,
+    "medidor": null
+  },
+  "simulacion": false,
+  "generado_utc": "2026-12-02T14:38:55.437056+00:00",
+  "tiempo_exportacion_segundos": 34.22
+}

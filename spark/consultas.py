@@ -1,4 +1,10 @@
 import argparse
+import csv
+import json
+import os
+from pathlib import Path
+from datetime import datetime, timezone
+from uuid import uuid4
 from datetime import date
 from time import perf_counter
 
@@ -17,7 +23,7 @@ def consulta_1(df):
 
 
 def consulta_2(df):
-    
+
     umbrales = df.groupBy('meter').agg(
         F.percentile_approx('meter_reading', 0.95, 1000).alias('umbral_p95'))
     eventos = (df.join(F.broadcast(umbrales), 'meter', 'inner')
@@ -62,7 +68,7 @@ def consulta_5(df):
 
 
 def consulta_6(df):
-    # Comparacion del promedio por lectura, no de totales de meses de distinta duracion.
+
     mensual = df.groupBy('anio', 'mes', 'categoria', 'unidad').agg(
         F.count('*').alias('total_registros'), F.avg('meter_reading').alias('promedio'))
     ventana = Window.partitionBy('categoria', 'unidad').orderBy('anio', 'mes')
@@ -84,7 +90,7 @@ def consulta_6(df):
 
 
 def consulta_7(df):
-    # Z-score por sensor; se excluyen grupos pequenos o sin variabilidad.
+
     estadisticas = df.groupBy('sensor_id').agg(
         F.count('*').alias('muestras'), F.avg('meter_reading').alias('media'),
         F.stddev_samp('meter_reading').alias('desviacion'))
@@ -112,15 +118,14 @@ def consulta_8(df):
 
 
 def consulta_9(df, simular=False):
-    # La simulacion es un escenario agregado, no un segundo ano observado.
+
     anual = (df.groupBy('anio', 'categoria', 'unidad')
              .agg(F.count('*').alias('total_registros'),
                   F.sum('meter_reading').alias('consumo_total'),
                   F.avg('meter_reading').alias('consumo_promedio'))
              .withColumn('origen', F.lit('REAL')))
     if simular:
-        # Escenario 2017: mismo numero de lecturas y consumo 5% mayor que 2016.
-        # Solo se genera si no hay datos reales de 2017 para esa categoria.
+
         reales_2017 = anual.filter(F.col('anio') == 2017).select('categoria', 'unidad')
         escenario = (anual.filter(F.col('anio') == 2016)
                      .join(reales_2017, ['categoria', 'unidad'], 'left_anti')
@@ -149,7 +154,7 @@ def consulta_9(df, simular=False):
 
 
 def consulta_10(df):
-    
+
     return (df.groupBy('categoria', 'unidad')
             .agg(F.count('*').alias('total_registros'),
                  F.countDistinct('sensor_id').alias('total_sensores'),
@@ -175,6 +180,66 @@ CONSULTAS = {
 }
 
 
+NOMBRES_EXPORTACION = {
+    1: 'q1_sensores_activos', 2: 'q2_eventos_por_zona',
+    3: 'q3_evolucion_temporal', 4: 'q4_correlaciones',
+    5: 'q5_ranking_zonas', 6: 'q6_tendencias', 7: 'q7_anomalias',
+    8: 'q8_categorias', 9: 'q9_comparacion_historica',
+    10: 'q10_reporte_consolidado',
+}
+
+
+def exportar_resultado(resultado, args):
+
+    carpeta = Path('/app/resultados')
+    carpeta.mkdir(parents=True, exist_ok=True)
+    filtros = {k: getattr(args, k) for k in (
+        'fecha_inicio', 'fecha_fin', 'zona', 'categoria', 'medidor')}
+    nombre = NOMBRES_EXPORTACION[args.consulta]
+    if args.simular_historico:
+        nombre += '_simulado'
+    if any(v is not None for v in filtros.values()):
+        carpeta = carpeta / 'filtrados' / uuid4().hex
+        carpeta.mkdir(parents=True, exist_ok=True)
+    destino = carpeta / (nombre + '.csv')
+    temporal = carpeta / (nombre + '.' + uuid4().hex + '.tmp')
+    inicio = perf_counter()
+    filas = 0
+    muestra = []
+    try:
+        with temporal.open('w', encoding='utf-8', newline='') as archivo:
+            escritor = csv.writer(archivo)
+            escritor.writerow(resultado.columns)
+            for fila in resultado.toLocalIterator(prefetchPartitions=False):
+                escritor.writerow(list(fila))
+                filas += 1
+                if len(muestra) < min(args.limite, 100):
+                    muestra.append(fila)
+        os.replace(temporal, destino)
+    finally:
+        temporal.unlink(missing_ok=True)
+    metadatos = {
+        'consulta': args.consulta, 'archivo': destino.name,
+        'filas': filas, 'columnas': resultado.schema.jsonValue()['fields'],
+        'filtros': filtros, 'simulacion': args.simular_historico,
+        'generado_utc': datetime.now(timezone.utc).isoformat(),
+        'tiempo_exportacion_segundos': round(perf_counter() - inicio, 2),
+    }
+    meta = destino.with_suffix('.json')
+    tmp_meta = meta.with_suffix('.' + uuid4().hex + '.tmp')
+    try:
+        tmp_meta.write_text(json.dumps(metadatos, ensure_ascii=False, indent=2), encoding='utf-8')
+        os.replace(tmp_meta, meta)
+    finally:
+        tmp_meta.unlink(missing_ok=True)
+    print(f'CSV: {destino} | Filas exportadas: {filas}')
+    print(f'Metadatos: {meta}')
+    print('Columnas:', ', '.join(resultado.columns))
+    print('Muestra (hasta 100 filas):')
+    for fila in muestra:
+        print(tuple(fila))
+
+
 def ejecutar_consulta(spark, args):
     inicio = perf_counter()
     print('\nSMARTCITY ANALYTICS - APACHE SPARK')
@@ -192,7 +257,10 @@ def ejecutar_consulta(spark, args):
         resultado = funcion(df, simular=args.simular_historico)
     else:
         resultado = funcion(df)
-    resultado.show(args.limite, truncate=False)
+    if args.exportar:
+        exportar_resultado(resultado, args)
+    else:
+        resultado.show(args.limite, truncate=False)
     print(f'\nTiempo de ejecucion: {perf_counter() - inicio:.2f} segundos')
     print('CONSULTA COMPLETADA CORRECTAMENTE')
 
@@ -213,6 +281,7 @@ def main():
     parser.add_argument('--categoria', type=str)
     parser.add_argument('--medidor', type=int, choices=range(4))
     parser.add_argument('--limite', type=int, default=20)
+    parser.add_argument('--exportar', action='store_true', help='Exporta todas las filas a CSV local y metadatos JSON')
     parser.add_argument('--simular-historico', action='store_true',
                         help='Consulta 9: escenario agregado 2017 con +5%% respecto de 2016')
     args = parser.parse_args()

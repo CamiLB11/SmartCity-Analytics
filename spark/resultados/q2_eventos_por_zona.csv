@@ -1,0 +1,37 @@
+site_id,zona,categoria,unidad,umbral_p95,total_eventos,sensores_afectados,consumo_promedio
+13,site_13,Vapor,lb,5475.54,113885,45,312843.53
+13,site_13,Electricidad,kWh,643.771,108568,31,1342.37
+3,site_3,Electricidad,kWh,643.771,98294,27,1188.85
+14,site_14,Agua helada,ton-hours,2297.89,89289,39,5178.71
+0,site_0,Electricidad,kWh,643.771,76322,47,1262.07
+7,site_7,Electricidad,kWh,643.771,72322,11,2864.78
+0,site_0,Agua helada,ton-hours,2297.89,69287,20,4459.97
+4,site_4,Electricidad,kWh,643.771,48879,9,1076.92
+9,site_9,Electricidad,kWh,643.771,48775,63,990.04
+14,site_14,Electricidad,kWh,643.771,41609,13,932.2
+14,site_14,Agua caliente,kBtu,1273.6,37894,47,2019.68
+2,site_2,Electricidad,kWh,643.771,37584,9,1252.32
+15,site_15,Electricidad,kWh,643.771,28402,6,861.79
+14,site_14,Vapor,lb,5475.54,20383,13,10054.42
+6,site_6,Electricidad,kWh,643.771,19956,3,861.95
+8,site_8,Electricidad,kWh,643.771,13920,3,1289.46
+9,site_9,Agua helada,ton-hours,2297.89,13308,71,4435.51
+7,site_7,Agua helada,ton-hours,2297.89,12787,11,4338.77
+13,site_13,Agua helada,ton-hours,2297.89,12027,14,9762.29
+1,site_1,Electricidad,kWh,643.771,11795,7,827.38
+10,site_10,Agua caliente,kBtu,1273.6,10967,7,14070.54
+2,site_2,Agua helada,ton-hours,2297.89,9992,13,2986.13
+7,site_7,Agua caliente,kBtu,1273.6,9256,3,3449.65
+15,site_15,Agua caliente,kBtu,1273.6,6288,1,6301.68
+6,site_6,Agua helada,ton-hours,2297.89,4108,2,109560.54
+15,site_15,Vapor,lb,5475.54,1505,9,6287.02
+5,site_5,Electricidad,kWh,643.771,986,2,722.98
+7,site_7,Vapor,lb,5475.54,939,6,6142.0
+10,site_10,Electricidad,kWh,643.771,579,2,734.09
+12,site_12,Electricidad,kWh,643.771,319,2,671.37
+6,site_6,Vapor,lb,5475.54,156,4,6158.35
+10,site_10,Agua helada,ton-hours,2297.89,113,2,3660.94
+9,site_9,Vapor,lb,5475.54,82,24,12018.92
+11,site_11,Electricidad,kWh,643.771,24,3,669.65
+1,site_1,Agua caliente,kBtu,1273.6,16,5,6225.23
+15,site_15,Agua helada,ton-hours,2297.89,5,1,2608.74

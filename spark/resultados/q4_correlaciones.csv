@@ -1,0 +1,5 @@
+categoria,unidad,registros_analizados,correlacion_pearson,temperatura_promedio,consumo_promedio
+Agua caliente,kBtu,1261038,-0.1173,17.15,383.91
+Agua helada,ton-hours,4158938,0.0343,16.77,636.04
+Electricidad,kWh,12013585,-0.0082,16.01,170.65
+Vapor,lb,2685881,-0.0063,14.14,13988.27
