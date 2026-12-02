@@ -1,4 +1,4 @@
-# Módulo Spark (ETL + Análisis de Datos) — SmartCity Analytics
+# Módulo Spark 
 
 Procesamiento y análisis de datos históricos con **Apache Spark 3.5.3**, PySpark, Python 3.11 y Java 17 sobre Docker, integrado con Hadoop HDFS.
 
