@@ -1,0 +1,16 @@
+# Entorno y credenciales (NUNCA SUBIR CONTRASENAS)
+.env
+dashboard/.env
+.streamlit/secrets.toml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / SO
+node_modules/
+.DS_Store
+Thumbs.db
