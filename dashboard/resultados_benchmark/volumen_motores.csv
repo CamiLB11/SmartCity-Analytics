@@ -1,0 +1,5 @@
+﻿motor,registros_principales,tamano_mb,detalle
+PostgreSQL,20216100,4373.68,"2,380 sensores, 1,449 edificios, 140,406 obs. clima"
+MongoDB,600000,109.05,"2,311 catálogo, 42,388 alertas, 42,388 eventos (datos+índices)"
+Hadoop / HDFS,20216100,3420.0,"Referencia clúster HDFS: 20.2M registros (~1.67 GB crudos, ~3.34 GB con replicación x2)"
+Apache Spark,0,0.0,Pendiente de integración (spark/resultados/ vacío)
