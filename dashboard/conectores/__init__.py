@@ -2,6 +2,15 @@ from __future__ import annotations
 
 from typing import Literal
 
+from .hadoop_connector import (
+    check_hadoop_connection,
+    get_hadoop_q1_mediciones_sensor,
+    get_hadoop_q2_sensor_mas_datos,
+    get_hadoop_q3_temperatura_promedio,
+    get_hadoop_q4_eventos_por_zona,
+    get_hadoop_q5_comportamiento_periodo,
+    get_hdfs_files,
+)
 from .mongo_connector import (
     check_mongo_connection,
     get_alertas_mongo,
@@ -20,13 +29,23 @@ from .postgres_connector import (
     get_ubicaciones_pg,
     run_pg_query,
 )
+from .spark_connector import (
+    check_spark_connection,
+    list_spark_datasets,
+    load_spark_dataset,
+)
 
 Motor = Literal["postgres", "mongo"]
 
 
 def check_connections() -> list[dict]:
-    """Verifica el estado y latencia de PostgreSQL y MongoDB."""
-    return [check_pg_connection(), check_mongo_connection()]
+    """Verifica el estado y latencia de los 4 motores del proyecto."""
+    return [
+        check_pg_connection(),
+        check_mongo_connection(),
+        check_hadoop_connection(),
+        check_spark_connection(),
+    ]
 
 
 def get_ubicaciones(motor: Motor = "postgres", **kwargs):
@@ -46,7 +65,6 @@ def get_sensores(motor: Motor = "postgres", **kwargs):
 
 
 def get_mediciones(motor: Motor = "mongo", **kwargs):
-    """Por defecto consulta MongoDB (600k lecturas indexadas); acepta motor='postgres'."""
     if motor == "postgres":
         return get_mediciones_pg(**kwargs)
     kwargs.pop("incluir_clima", None)
@@ -65,6 +83,8 @@ __all__ = [
     "check_connections",
     "check_pg_connection",
     "check_mongo_connection",
+    "check_hadoop_connection",
+    "check_spark_connection",
     "get_ubicaciones",
     "get_edificios",
     "get_sensores",
@@ -79,6 +99,14 @@ __all__ = [
     "get_sensores_mongo",
     "get_mediciones_mongo",
     "get_alertas_mongo",
+    "get_hdfs_files",
+    "get_hadoop_q1_mediciones_sensor",
+    "get_hadoop_q2_sensor_mas_datos",
+    "get_hadoop_q3_temperatura_promedio",
+    "get_hadoop_q4_eventos_por_zona",
+    "get_hadoop_q5_comportamiento_periodo",
+    "list_spark_datasets",
+    "load_spark_dataset",
     "run_pg_query",
     "get_mongo_db",
 ]
