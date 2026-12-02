@@ -1,3 +1,6 @@
+import argparse
+from time import perf_counter
+
 from config import crear_spark, HDFS_RAW, HDFS_PROCESSED
 from pyspark.sql import functions as F
 from pyspark.sql.types import (
@@ -8,11 +11,9 @@ from pyspark.sql.types import (
     DoubleType,
     StringType
 )
-from pyspark import StorageLevel
-from time import perf_counter
 
 
-# Esquema de los archivos CSV originales
+# Esquema original de los CSV
 ESQUEMA = StructType([
     StructField("building_id", IntegerType(), True),
     StructField("meter", IntegerType(), True),
@@ -33,9 +34,19 @@ ESQUEMA = StructType([
 ])
 
 
-def extraer_datos(spark):
+MEDIDORES = {
+    0: ("Electricidad", "kWh"),
+    1: ("Agua helada", "ton-hours"),
+    2: ("Vapor", "lb"),
+    3: ("Agua caliente", "kBtu")
+}
 
-    print("\n=== 1. EXTRACCION DE DATOS ===")
+
+def extraer_datos(spark, medidor):
+
+    archivo = f"trainM{medidor}.csv"
+
+    print(f"\nExtrayendo: {archivo}")
 
     df = (
         spark.read
@@ -43,45 +54,42 @@ def extraer_datos(spark):
         .option("enforceSchema", False)
         .option("mode", "PERMISSIVE")
         .schema(ESQUEMA)
-        .csv(f"{HDFS_RAW}/trainM*.csv")
+        .csv(f"{HDFS_RAW}/{archivo}")
     )
 
-    print("Datos cargados desde HDFS")
-    print("Particiones de entrada:", df.rdd.getNumPartitions())
-
-    df.printSchema()
+    print("Particiones de entrada:",
+          df.rdd.getNumPartitions())
 
     return df
 
 
-def transformar_datos(df):
+def transformar_datos(df, medidor):
 
-    print("\n=== 2. TRANSFORMACION DE DATOS ===")
+    print("\nLimpiando y transformando registros")
 
-    # Eliminar registros sin campos indispensables
+    categoria, unidad = MEDIDORES[medidor]
+
     df = df.dropna(subset=[
         "building_id",
+        "site_id",
         "meter",
         "meter_reading",
-        "site_id",
         "unixtimestamp"
     ])
 
-    # Conservar solamente mediciones validas
     df = df.filter(
         (F.col("building_id") >= 0) &
         (F.col("site_id") >= 0) &
+        (F.col("meter") == medidor) &
         (F.col("meter_reading") >= 0) &
         (~F.isnan("meter_reading")) &
         (F.col("meter_reading") != float("inf")) &
-        (F.col("meter").isin(0, 1, 2, 3)) &
         (F.col("unixtimestamp") > 0)
     )
 
-    # Eliminar filas completamente duplicadas
+    # Eliminar duplicados exactos
     df = df.dropDuplicates()
 
-    # Convertir columnas numericas
     df = (
         df.withColumn(
             "year_built",
@@ -91,154 +99,129 @@ def transformar_datos(df):
             "floor_count",
             F.col("floor_count").cast("int")
         )
-    )
-
-    # Identificador unico del medidor
-    df = df.withColumn(
-        "sensor_id",
-        F.concat_ws("_", "building_id", "meter")
-    )
-
-    # Identificador de zona
-    df = df.withColumn(
-        "zona",
-        F.concat(F.lit("site_"), F.col("site_id"))
-    )
-
-    # Conversion de fecha Unix
-    df = df.withColumn(
-        "fecha",
-        F.to_timestamp(F.from_unixtime("unixtimestamp"))
-    )
-
-    # Columnas para analisis temporal
-    df = (
-        df.withColumn("anio", F.year("fecha"))
+        .withColumn(
+            "sensor_id",
+            F.concat_ws("_", "building_id", "meter")
+        )
+        .withColumn(
+            "zona",
+            F.concat(F.lit("site_"), F.col("site_id"))
+        )
+        .withColumn(
+            "fecha",
+            F.to_timestamp(
+                F.from_unixtime("unixtimestamp")
+            )
+        )
+        .withColumn("anio", F.year("fecha"))
         .withColumn("mes", F.month("fecha"))
         .withColumn("dia", F.dayofmonth("fecha"))
         .withColumn("hora", F.hour("fecha"))
-        .withColumn("dia_semana", F.dayofweek("fecha"))
+        .withColumn(
+            "dia_semana",
+            F.dayofweek("fecha")
+        )
+        .withColumn("categoria", F.lit(categoria))
+        .withColumn("unidad", F.lit(unidad))
     )
-
-    # Clasificacion de medidores
-    df = df.withColumn(
-        "categoria",
-        F.when(F.col("meter") == 0, "Electricidad")
-        .when(F.col("meter") == 1, "Agua helada")
-        .when(F.col("meter") == 2, "Vapor")
-        .when(F.col("meter") == 3, "Agua caliente")
-    )
-
-    # Unidades de medicion segun el modelo del equipo
-    df = df.withColumn(
-        "unidad",
-        F.when(F.col("meter") == 0, "kWh")
-        .when(F.col("meter") == 1, "ton-hours")
-        .when(F.col("meter") == 2, "lb")
-        .when(F.col("meter") == 3, "kBtu")
-    )
-
-    print("Transformaciones definidas correctamente")
 
     return df
 
 
-def cargar_datos(df):
-
-    print("\n=== 3. CARGA DE DATOS ===")
-
-    ruta = f"{HDFS_PROCESSED}/lecturas"
-
-    (
-        df.write
-        .mode("overwrite")
-        .option("compression", "snappy")
-        .partitionBy("anio", "meter")
-        .parquet(ruta)
-    )
-
-    print("Datos guardados en:", ruta)
-
-
-def ejecutar_etl(spark):
+def procesar_medidor(spark, medidor):
 
     inicio = perf_counter()
 
-    originales = extraer_datos(spark)
+    print("\n====================================")
+    print(f"PROCESANDO MEDIDOR {medidor}")
+    print("====================================")
+
+    originales = extraer_datos(spark, medidor)
 
     total_original = originales.count()
 
     print("Registros originales:", total_original)
 
-    limpios = transformar_datos(originales)
+    limpios = transformar_datos(originales, medidor)
 
-    # Utilizar disco para evitar saturar la memoria RAM
-    limpios.persist(StorageLevel.DISK_ONLY)
+    ruta = (
+        f"{HDFS_PROCESSED}/lecturas/"
+        f"medidor_{medidor}"
+    )
 
-    try:
+    print("\nGuardando datos en HDFS")
 
-        total_limpio = limpios.count()
+    (
+        limpios.write
+        .mode("overwrite")
+        .option("compression", "snappy")
+        .partitionBy("anio")
+        .parquet(ruta)
+    )
 
-        if total_limpio == 0:
-            raise ValueError("No existen registros validos")
+    print("Datos guardados correctamente")
 
-        cargar_datos(limpios)
+    # Leer el resultado almacenado sin repetir
+    # las transformaciones anteriores
+    resultado = spark.read.parquet(ruta)
 
-        print("\n=== 4. RESULTADOS DEL ETL ===")
+    total_limpio = resultado.count()
 
-        print("Registros originales:", total_original)
-        print("Registros procesados:", total_limpio)
-        print("Registros eliminados:", total_original - total_limpio)
+    if total_limpio == 0:
+        raise ValueError("No se generaron registros validos")
 
-        porcentaje = (total_limpio / total_original) * 100
+    eliminados = total_original - total_limpio
 
+    print("\n=== RESULTADOS DEL MEDIDOR ===")
+
+    print("Medidor:", medidor)
+    print("Registros originales:", total_original)
+    print("Registros procesados:", total_limpio)
+    print("Registros eliminados:", eliminados)
+
+    if total_original > 0:
+        porcentaje = total_limpio / total_original * 100
         print(f"Datos conservados: {porcentaje:.2f}%")
 
-        print("\n=== DISTRIBUCION POR MEDIDOR ===")
+    resultado.agg(
+        F.min("fecha").alias("fecha_inicial"),
+        F.max("fecha").alias("fecha_final")
+    ).show(truncate=False)
 
-        (
-            limpios.groupBy("categoria", "unidad")
-            .count()
-            .orderBy("categoria")
-            .show(truncate=False)
-        )
+    resultado.select(
+        "sensor_id",
+        "zona",
+        "categoria",
+        "meter_reading",
+        "unidad",
+        "fecha"
+    ).show(5, truncate=False)
 
-        print("\n=== PERIODO DE LOS DATOS ===")
+    duracion = perf_counter() - inicio
 
-        limpios.agg(
-            F.min("fecha").alias("fecha_inicial"),
-            F.max("fecha").alias("fecha_final")
-        ).show(truncate=False)
+    print(f"Tiempo de procesamiento: {duracion:.2f} segundos")
 
-        print("\n=== MUESTRA DE DATOS PROCESADOS ===")
-
-        limpios.select(
-            "sensor_id",
-            "zona",
-            "categoria",
-            "meter_reading",
-            "unidad",
-            "air_temperature",
-            "fecha"
-        ).show(10, truncate=False)
-
-        duracion = perf_counter() - inicio
-
-        print(f"\nTiempo total del ETL: {duracion:.2f} segundos")
-        print("PIPELINE ETL COMPLETADO CORRECTAMENTE")
-
-    finally:
-
-        limpios.unpersist()
+    print(f"MEDIDOR {medidor} COMPLETADO CORRECTAMENTE")
 
 
 if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--meter",
+        type=int,
+        choices=[0, 1, 2, 3],
+        required=True
+    )
+
+    args = parser.parse_args()
 
     spark = crear_spark()
 
     try:
 
-        ejecutar_etl(spark)
+        procesar_medidor(spark, args.meter)
 
     finally:
 

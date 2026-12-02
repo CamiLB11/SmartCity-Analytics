@@ -10,9 +10,12 @@ def crear_spark():
     spark = (
         SparkSession.builder
         .appName("SmartCity Analytics")
-        .master("local[*]")
-        .config("spark.driver.memory", "2g")
-        .config("spark.sql.shuffle.partitions", "16")
+        .master("local[2]")
+        .config("spark.driver.memory", "1536m")
+        .config("spark.sql.shuffle.partitions", "128")
+        .config("spark.sql.files.maxPartitionBytes", "16777216")
+        .config("spark.sql.adaptive.enabled", "true")
+        .config("spark.sql.adaptive.coalescePartitions.enabled", "false")
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.hadoop.fs.defaultFS", HDFS_BASE)
         .config("spark.hadoop.dfs.replication", "2")
