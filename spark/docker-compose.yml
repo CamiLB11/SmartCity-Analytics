@@ -1,0 +1,20 @@
+services:
+  spark:
+    build: .
+    container_name: smartcity-spark
+    working_dir: /app
+    command: ["sleep", "infinity"]
+
+    volumes:
+      - ./:/app
+
+    ports:
+      - "4040:4040"
+
+    networks:
+      - hadoop_network
+
+networks:
+  hadoop_network:
+    external: true
+    name: hadoop_default
