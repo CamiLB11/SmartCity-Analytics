@@ -1,29 +1,57 @@
-# Arranca el dashboard de SmartCity Analytics (Windows PowerShell)
-$ErrorActionPreference = "Stop"
-Set-Location -Path $PSScriptRoot
 
-# Limpia variables TLS conflictivas de PostgreSQL 18 en Windows
+# Inicia SmartCity Analytics desde la carpeta principal del dashboard.
+$ErrorActionPreference = "Stop"
+
+# El script está en dashboard/dashboard, pero los conectores
+# y el archivo de configuración están en dashboard.
+$DashboardDir = Split-Path -Parent $PSScriptRoot
+Set-Location $DashboardDir
+
+# Evitamos conflictos con variables de certificados en Windows.
 Remove-Item Env:REQUESTS_CA_BUNDLE, Env:CURL_CA_BUNDLE, Env:SSL_CERT_FILE -ErrorAction SilentlyContinue
 
-if (-not (Test-Path ".\.venv\Scripts\Activate.ps1")) {
-    Write-Host "Creando entorno virtual (.venv)..." -ForegroundColor Cyan
-    py -m venv .venv
+# Creamos el entorno virtual si todavía no existe.
+$Python = Join-Path $DashboardDir ".venv\Scripts\python.exe"
+
+if (-not (Test-Path $Python)) {
+    Write-Host "Creando entorno virtual..." -ForegroundColor Cyan
+    py -m venv (Join-Path $DashboardDir ".venv")
 }
 
-. .\.venv\Scripts\Activate.ps1
+# Revisamos la configuración local de PostgreSQL y MongoDB.
+$EnvFile = Join-Path $DashboardDir ".env"
+$EnvExample = Join-Path $DashboardDir ".env.example"
 
-if (-not (Test-Path ".\.env")) {
-    Copy-Item .\.env.example .\.env
-    Write-Host "[ATENCION] Se creó dashboard/.env desde .env.example. Edita tus credenciales de PostgreSQL antes de continuar." -ForegroundColor Yellow
+if (-not (Test-Path $EnvFile)) {
+    if (Test-Path $EnvExample) {
+        Copy-Item $EnvExample $EnvFile
+    }
+
+    Write-Host "Revisa dashboard/.env y configura tus credenciales." -ForegroundColor Yellow
+    exit 1
 }
 
-Write-Host "Verificando dependencias de Python..." -ForegroundColor Cyan
-pip install -q -r .\requirements.txt
+# Instalamos las dependencias necesarias.
+$Requirements = Join-Path $DashboardDir "requirements.txt"
 
-if (Test-Path ".\app.py") {
-    Write-Host "Iniciando dashboard completo (app.py + Módulo Multi-Motor)..." -ForegroundColor Green
-    streamlit run .\app.py
-} else {
-    Write-Host "app.py aún no existe; iniciando Módulo de Consultas Multi-Motor..." -ForegroundColor Green
-    streamlit run .\pages\2_Consultas_MultiMotor.py
+if (Test-Path $Requirements) {
+    Write-Host "Verificando dependencias..." -ForegroundColor Cyan
+    & $Python -m pip install -r $Requirements
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "No se pudieron instalar las dependencias."
+    }
 }
+
+# Permitimos que app.py encuentre la carpeta conectores.
+$env:PYTHONPATH = $DashboardDir
+
+# Iniciamos el panel principal.
+$App = Join-Path $PSScriptRoot "app.py"
+
+if (-not (Test-Path $App)) {
+    throw "No se encontró dashboard/dashboard/app.py"
+}
+
+Write-Host "Iniciando SmartCity Analytics..." -ForegroundColor Green
+& $Python -m streamlit run $App
