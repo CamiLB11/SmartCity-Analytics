@@ -1,16 +1,16 @@
 
-# Inicia SmartCity Analytics desde la carpeta principal del dashboard.
+# Inicia SmartCity Analytics desde la carpeta principal del dashboard
 $ErrorActionPreference = "Stop"
 
 # El script está en dashboard/dashboard, pero los conectores
-# y el archivo de configuración están en dashboard.
+# y el archivo de configuración están en dashboard
 $DashboardDir = Split-Path -Parent $PSScriptRoot
 Set-Location $DashboardDir
 
-# Evitamos conflictos con variables de certificados en Windows.
+# Evitamos conflictos con variables de certificados en Windows
 Remove-Item Env:REQUESTS_CA_BUNDLE, Env:CURL_CA_BUNDLE, Env:SSL_CERT_FILE -ErrorAction SilentlyContinue
 
-# Creamos el entorno virtual si todavía no existe.
+# Creamos el entorno virtual si todavía no existe
 $Python = Join-Path $DashboardDir ".venv\Scripts\python.exe"
 
 if (-not (Test-Path $Python)) {
@@ -18,7 +18,7 @@ if (-not (Test-Path $Python)) {
     py -m venv (Join-Path $DashboardDir ".venv")
 }
 
-# Revisamos la configuración local de PostgreSQL y MongoDB.
+# Revisamos la configuración local de PostgreSQL y MongoDB
 $EnvFile = Join-Path $DashboardDir ".env"
 $EnvExample = Join-Path $DashboardDir ".env.example"
 
@@ -31,7 +31,7 @@ if (-not (Test-Path $EnvFile)) {
     exit 1
 }
 
-# Instalamos las dependencias necesarias.
+# Instalamos las dependencias necesarias
 $Requirements = Join-Path $DashboardDir "requirements.txt"
 
 if (Test-Path $Requirements) {
@@ -43,10 +43,10 @@ if (Test-Path $Requirements) {
     }
 }
 
-# Permitimos que app.py encuentre la carpeta conectores.
+# Permitimos que app.py encuentre la carpeta conectores
 $env:PYTHONPATH = $DashboardDir
 
-# Iniciamos el panel principal.
+# Iniciamos el panel principal
 $App = Join-Path $PSScriptRoot "app.py"
 
 if (-not (Test-Path $App)) {

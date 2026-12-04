@@ -24,6 +24,7 @@ from conectores.config import METER_METADATA, get_mongo_config
 
 # -------------------------------------------------------
 # Configuración general
+# No reemplaza los motores: consume sus datos y los convierte en información visual
 # -------------------------------------------------------
 
 st.set_page_config(
@@ -46,13 +47,15 @@ ROSA = "#F28DA8"
 
 COLORES = [VERDE, AZUL, NARANJA, ROSA, "#B9A0F7", "#72C9E8"]
 
-# Esta ruta apunta a la carpeta principal del repositorio.
+# Esta ruta apunta a la carpeta principal del repositorio
 RAIZ = Path(__file__).resolve().parents[2]
 RUTA_HADOOP = RAIZ / "hadoop" / "resultados"
 
 
 # -------------------------------------------------------
 # Estilos
+# Personalicé la interfaz con CSS para mantener un diseño oscuro
+# consistente. Esto cambia la apariencia, no los datos ni las consultas
 # -------------------------------------------------------
 
 st.markdown(
@@ -69,9 +72,7 @@ st.markdown(
         color: #F3F7FC !important;
     }
 
-    /* Conservamos el encabezado de Streamlit.
-       Ocultarlo era una posible causa del problema
-       con el botón de la barra lateral. */
+    /* Conservamos el encabezado de Streamlit */
     [data-testid="stHeader"] {
         display: flex !important;
         visibility: visible !important;
@@ -80,7 +81,7 @@ st.markdown(
         z-index: 999 !important;
     }
 
-    /* Botón para abrir la barra lateral. */
+    /* Botón para abrir la barra lateral */
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="stSidebarCollapseButton"],
     [data-testid="stSidebarCollapsedControl"] button,
@@ -103,7 +104,7 @@ st.markdown(
         padding: 5px !important;
     }
 
-    /* Barra lateral. */
+    /* Barra lateral */
     [data-testid="stSidebar"] {
         background: #101A29 !important;
         border-right: 1px solid #253449 !important;
@@ -152,7 +153,7 @@ st.markdown(
         color: #92A6BD !important;
     }
 
-    /* Tarjetas de indicadores. */
+    /* Tarjetas de indicadores */
     [data-testid="stMetric"] {
         background: linear-gradient(
             145deg, #152236 0%, #101A29 100%
@@ -174,7 +175,7 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Contenedores de gráficos. */
+    /* Contenedores de gráficos */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background: #111B2A !important;
         border-color: #253449 !important;
@@ -187,7 +188,7 @@ st.markdown(
         border-radius: 12px !important;
     }
 
-    /* Campos y filtros. */
+    /* Campos y filtros */
     div[data-baseweb="select"] > div,
     div[data-baseweb="input"] > div,
     [data-testid="stDateInput"] input,
@@ -222,14 +223,14 @@ st.markdown(
         margin: 1.6rem 0 !important;
     }
 
-    /* Tablas. */
+    /* Tablas */
     [data-testid="stDataFrame"] {
         border: 1px solid #253449;
         border-radius: 12px;
         overflow: hidden;
     }
 
-    /* Encabezado propio del dashboard. */
+    /* Encabezado propio del dashboard */
     .smart-hero {
         padding: 25px 28px;
         background: linear-gradient(
@@ -332,6 +333,10 @@ st.markdown(
 
 # -------------------------------------------------------
 # Consultas de los conectores
+# Aquí se conecta la interfaz con los módulos del equipo
+# Cada función pide datos a un conector; la aplicación no escribe SQL directamente
+# cache_data conserva resultados durante 120 segundos para evitar repetir
+# consultas costosas cada vez que Streamlit vuelve a ejecutar el script
 # -------------------------------------------------------
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -412,6 +417,8 @@ def consultar_catalogo_mongo():
 
 
 def obtener_tabla(funcion):
+    # Si un motor falla, devolvemos una tabla vacía para mantener el panel abierto
+    # Esto mejora tolerancia a fallos, pero no sustituye el diagnóstico
     """Evita que una consulta fallida cierre toda la aplicación."""
     try:
         resultado = funcion()
@@ -426,6 +433,8 @@ def obtener_tabla(funcion):
 
 
 def normalizar(tabla):
+    # PostgreSQL y MongoDB pueden llamar distinto a un mismo campo
+    # Unificamos nombres para que los gráficos no dependan del motor de origen
     """Unifica los nombres utilizados por los motores."""
     if tabla.empty:
         return tabla
@@ -518,6 +527,8 @@ def mensaje_vacio(texto):
 
 
 def dibujar_grafico(figura, altura=350):
+    # Plotly crea la figura; esta función le da el mismo estilo a todos
+    # los gráficos y los coloca en Streamlit
     """Aplica el mismo diseño a todos los gráficos."""
     figura.update_layout(
         template="plotly_dark",
@@ -557,6 +568,9 @@ def dibujar_grafico(figura, altura=350):
 
 # -------------------------------------------------------
 # Catálogos y filtros
+# PostgreSQL es la primera fuente del catálogo. Si no responde,
+# usamos el catálogo documental de MongoDB como alternativa
+# La barra lateral controla qué subconjunto se muestra
 # -------------------------------------------------------
 
 ubicaciones = normalizar(
@@ -668,6 +682,8 @@ with st.sidebar:
 
 # -------------------------------------------------------
 # Validación de fechas
+# No consultamos si el usuario aún no seleccionó dos fechas
+# o si el intervalo es inválido. Así evitamos consultas incorrectas
 # -------------------------------------------------------
 
 if not isinstance(periodo, (tuple, list)) or len(periodo) != 2:
@@ -683,6 +699,9 @@ if inicio > fin:
 
 # -------------------------------------------------------
 # Datos de la selección
+# Esta es la etapa de obtención y preparación
+# Consultamos mediciones y alertas, aplicamos búsqueda de sensor y
+# convertimos fechas y valores numéricos antes de graficar
 # -------------------------------------------------------
 
 with st.spinner("Consultando los datos seleccionados..."):
@@ -757,6 +776,9 @@ st.markdown(
 
 # -------------------------------------------------------
 # Indicadores principales
+# Los KPIs resumen la selección actual
+# Las lecturas y alertas consultadas NO son el total histórico de la base;
+# están sujetos a filtros y límites (mediciones: límite elegible; alertas: 5000)
 # -------------------------------------------------------
 
 seccion(
@@ -812,6 +834,9 @@ st.divider()
 
 # -------------------------------------------------------
 # Evolución de las mediciones
+# Con Pandas calculamos promedios diarios y por zona
+# Con Plotly dibujamos áreas y barras a partir de esos cálculos
+# Exigimos un tipo de medidor para no mezclar unidades incompatibles
 # -------------------------------------------------------
 
 seccion(
@@ -931,6 +956,8 @@ else:
 
 # -------------------------------------------------------
 # Distribución de sensores y ubicaciones
+# Estos gráficos representan el catálogo de sensores,
+# no la cantidad de mediciones ni el volumen procesado por Spark
 # -------------------------------------------------------
 
 st.divider()
@@ -1040,6 +1067,9 @@ with derecha:
 
 # -------------------------------------------------------
 # Distribución de sensores por zona
+# Aquí combinamos conteos del catálogo con los edificios
+# registrados en PostgreSQL mediante site_id, que identifica la zona
+# No es un mapa geográfico: es una comparación de zonas por identificador
 # -------------------------------------------------------
 
 st.divider()
@@ -1049,8 +1079,8 @@ seccion(
     "Explora los edificios, sensores y mediciones de los 16 sitios registrados.",
 )
 
-# Usamos el catálogo completo para comparar todas las zonas.
-# Los filtros del menú lateral se aplican al detalle de la zona seleccionada.
+# Usamos el catálogo completo para comparar todas las zonas
+# Los filtros del menú lateral se aplican al detalle de la zona seleccionada
 catalogo_zonas = sensores_catalogo.copy()
 ubicaciones_zonas = ubicaciones.copy()
 
@@ -1065,13 +1095,13 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
 
     catalogo_zonas["site_id"] = catalogo_zonas["site_id"].astype(int)
 
-    # Contamos los sensores registrados en cada ubicación.
+    # Contamos los sensores registrados en cada ubicación
     distribucion = (
         catalogo_zonas.groupby("site_id", as_index=False)
         .agg(total_sensores=("sensor_id", "nunique"))
     )
 
-    # Agregamos la cantidad de edificios desde PostgreSQL.
+    # Agregamos la cantidad de edificios desde PostgreSQL
     if not ubicaciones_zonas.empty and {
         "site_id", "total_edificios"
     }.issubset(ubicaciones_zonas.columns):
@@ -1108,7 +1138,7 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
         "total_sensores", ascending=False
     ).reset_index(drop=True)
 
-    # Resumen de la cobertura registrada.
+    # Resumen de la cobertura registrada
     total_zonas = distribucion["site_id"].nunique()
     total_equipos = distribucion["total_sensores"].sum()
 
@@ -1178,7 +1208,7 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
     st.write("")
 
     # El selector permite revisar una ubicación sin cambiar
-    # los filtros generales del resto del dashboard.
+    # los filtros generales del resto del dashboard
     zonas_disponibles = sorted(
         distribucion["site_id"].unique().tolist()
     )
@@ -1209,7 +1239,7 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
         edificios_zona_total = "—"
 
     # Estas lecturas corresponden a la muestra cargada
-    # en el panel, no al total histórico de la base.
+    # en el panel, no al total histórico de la base
     if not datos.empty and "site_id" in datos.columns:
         datos_zona = datos[
             pd.to_numeric(
@@ -1245,7 +1275,7 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
             "y del límite de consulta del panel principal."
         )
 
-        # Mostramos las categorías de sensores disponibles.
+        # Mostramos las categorías de sensores disponibles
         catalogo_detalle = catalogo_zonas[
             catalogo_zonas["site_id"] == zona_detalle
         ].copy()
@@ -1264,7 +1294,7 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
 
                                 
             # Corregimos los nombres de las categorías cuando
-            # vienen con caracteres mal codificados.
+            # vienen con caracteres mal codificados
             def corregir_nombre(nombre):
                 nombre = str(nombre)
 
@@ -1282,7 +1312,7 @@ if not catalogo_zonas.empty and "site_id" in catalogo_zonas.columns:
                 .apply(corregir_nombre)
             )
 
-            # Usamos colores suaves y barras más delgadas.
+            # Usamos colores suaves y barras más delgadas
             figura_categorias = px.bar(
                 resumen_categorias,
                 x="categoria",
@@ -1364,6 +1394,9 @@ else:
 
 # -------------------------------------------------------
 # Resultados de Hadoop
+# Los trabajos Hadoop se ejecutaron fuera de Streamlit
+# Aquí leemos los TSV ya exportados y los mostramos como tablas
+# Que existan archivos locales NO demuestra que HDFS esté encendido ahora
 # -------------------------------------------------------
 
 st.divider()
@@ -1454,6 +1487,10 @@ with st.container(border=True):
 
 # -------------------------------------------------------
 # Resultados de Spark
+# Spark produce los resultados analíticos previamente
+# El conector enumera archivos y carga una muestra para explorarla
+# Si hay columnas numéricas y categóricas, construimos una barra interactiva
+# Este código no lanza trabajos de Spark ni recalcula el ETL
 # -------------------------------------------------------
 
 st.divider()
@@ -1547,6 +1584,8 @@ with st.container(border=True):
 
 # -------------------------------------------------------
 # Tabla de mediciones
+# La paginación muestra 25 filas por página para facilitar
+# la inspección de los registros ya consultados
 # -------------------------------------------------------
 
 st.divider()
@@ -1604,7 +1643,9 @@ with st.container(border=True):
 
 
 # -------------------------------------------------------
-# Estado de conexiones
+# estado de conexiones
+# Distinguimos conexión real a PostgreSQL/MongoDB de la
+# disponibilidad de archivos locales exportados por Hadoop/Spark
 # -------------------------------------------------------
 
 st.divider()
